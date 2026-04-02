@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# App specific
+.gemini/
+/brain/
+/logs/
+
+# Sensitive
+.env
+*.cookie
+/scraper/cookies.json

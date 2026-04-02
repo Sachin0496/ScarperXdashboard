@@ -1,0 +1,48 @@
+services:
+    rsshub:
+        image: diygod/rsshub:chromium-bundled
+        container_name: rsshub
+        restart: unless-stopped
+        ports:
+            - "1200:1200"
+        environment:
+            - NODE_ENV=production
+            - CACHE_TYPE=redis
+            - REDIS_URL=redis://redis:6379/
+            - ALLOW_ORIGIN=*
+
+            # ──────────────────────────────────────────────────────────────
+            # TWITTER / X COOKIES (REQUIRED for Twitter routes to work)
+            # ──────────────────────────────────────────────────────────────
+            # How to get these:
+            # 1. Log in to twitter.com in Chrome
+            # 2. Open DevTools → Application tab → Cookies → https://twitter.com
+            # 3. Copy the values of `auth_token` and `ct0`
+            # 4. Paste them below and run: docker-compose up -d
+            # ──────────────────────────────────────────────────────────────
+            - TWITTER_COOKIE=auth_token=YOUR_AUTH_TOKEN;ct0=YOUR_CT0_VALUE
+            # - TWITTER_USERNAME=your_twitter_username
+            # - TWITTER_PASSWORD=your_twitter_password
+
+            # ──────────────────────────────────────────────────────────────
+            # INSTAGRAM COOKIES (REQUIRED for Instagram routes to work)
+            # ──────────────────────────────────────────────────────────────
+            # How to get these:
+            # 1. Log in to instagram.com in Chrome
+            # 2. Open DevTools → Application tab → Cookies → https://www.instagram.com
+            # 3. Copy the FULL cookie header string from a request in the Network tab
+            - IG_COOKIE=datr=IvTNaTNICsl5UNiROffXyyYb; ig_did=ADB4A60E-3F84-49E5-A3F8-F50C02ABFB49; mid=ac30JQAEAAHKmNRjc2d7xaRXchpI; ig_nrcb=1; ps_l=1; ps_n=1; csrftoken=hA5X7U8H0l5rHWUdOKN3t9Zm8QetVbLH; ds_user_id=51203193561; sessionid=51203193561%3Ak2KEE3FWgibpMX%3A29%3AAYhZzX-TEzzLE-JEw0riY2KMSIZsMgAcve5Y0Uu2TA; wd=915x842; rur="HIL\05451203193561\0541806649030:01fe4aa4c2941956d31de37658af5f6dd8d16ba14acb22ad763192c2cf4149d05fc5749d"
+
+
+        depends_on:
+            - redis
+
+    redis:
+        image: redis:alpine
+        container_name: rsshub-redis
+        restart: unless-stopped
+        volumes:
+            - redis-data:/data
+
+volumes:
+    redis-data:
