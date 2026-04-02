@@ -1,0 +1,41 @@
+/* ============================================================
+   DESIGN TOKENS — variables.css
+   All CSS custom properties (colors, typography, spacing, etc.)
+   ============================================================ */
+
+:root {
+    /* Background layers */
+    --bg-base:         #0d0d0f;
+    --bg-surface:      #18181c;
+    --bg-surface-hover:#222228;
+    --bg-drawer:       #121215;
+
+    /* Text */
+    --text-primary:    #f0f0f5;
+    --text-secondary:  #9a9aa6;
+    --text-muted:      #646473;
+
+    /* Borders */
+    --border-color:    #2b2b36;
+    --border-hover:    #3b3b4a;
+
+    /* Platform brand colors */
+    --twitter-color:   #1DA1F2;
+    --twitter-bg:      rgba(29, 161, 242, 0.1);
+    --instagram-color: #E1306C;
+    --instagram-bg:    rgba(225, 48, 108, 0.1);
+
+    /* Semantic */
+    --accent-color:    #ffffff;
+    --danger-color:    #ff4b4b;
+    --success-color:   #34d399;
+
+    /* Typography */
+    --font-serif:  'Playfair Display', Georgia, serif;
+    --font-sans:   'Inter', system-ui, sans-serif;
+    --font-mono:   'JetBrains Mono', 'Fira Mono', monospace;
+
+    /* Transitions */
+    --transition-speed:  0.3s;
+    --transition-ease:   cubic-bezier(0.16, 1, 0.3, 1);
+}

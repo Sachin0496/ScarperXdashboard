@@ -1,0 +1,58 @@
+/* ============================================================
+   BASE STYLES — base.css
+   Reset, global element styles, utilities, scrollbars
+   ============================================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Utilities ─────────────────────────────────────────────── */
+
+.u-monospace {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+.u-serif {
+    font-family: var(--font-serif);
+}
+
+.u-hidden {
+    display: none !important;
+}
+
+/* ── Scrollbars ─────────────────────────────────────────────── */
+
+::-webkit-scrollbar            { width: 8px; height: 8px; }
+::-webkit-scrollbar-track      { background: transparent; }
+::-webkit-scrollbar-thumb      { background: var(--border-color); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover{ background: var(--text-muted); }
+
+/* ── Keyframes ──────────────────────────────────────────────── */
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}

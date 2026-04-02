@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Monitor your Instagram and Twitter/X accounts and hashtags in a single editorial feed dashboard.">
+    <title>The Feed — Social Media Monitor</title>
+
+    <!-- Google Fonts: Playfair Display (serif headings) · Inter (UI) · JetBrains Mono (timestamps) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+    <!-- CSS Modules (order matters: variables → base → layout → components) -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <!-- ══════════════════════════════════════════════════════
+         SIDEBAR — source management
+    ══════════════════════════════════════════════════════ -->
+    <aside class="app-sidebar" aria-label="Source Manager">
+
+        <header class="sidebar-header">
+            <h1 class="sidebar-title u-serif">The Feed</h1>
+            <button class="btn-icon btn-settings" id="openSettings" title="Open Preferences" aria-label="Open Settings">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </button>
+        </header>
+
+        <section class="source-panel" aria-label="Sources">
+            <h2 class="section-label">Sources</h2>
+
+            <div class="input-group" role="search">
+            <!-- Unified Search -->
+            <div class="source-box unified-search">
+                <div class="input-group">
+                    <select id="platformSelect" class="platform-select" aria-label="Select platform">
+                        <option value="twitter">🐦</option>
+                        <option value="instagram">📸</option>
+                    </select>
+                    <input type="text" id="sourceInput" placeholder="@username or #hashtag" spellcheck="false" autocomplete="off">
+                    <button id="addSourceBtn" class="btn-primary" aria-label="Add source">Add</button>
+                </div>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sources-container">
+                <h3 class="section-subtitle">Your Sources</h3>
+                <ul id="sourceList" class="source-list" aria-label="Monitored sources" role="list">
+                    <!-- Populated by ui.js → renderSources() -->
+                </ul>
+            </div>
+        </section>
+    </aside>
+
+    <!-- ══════════════════════════════════════════════════════
+         MAIN — feed header + scrollable post grid
+    ══════════════════════════════════════════════════════ -->
+    <main class="app-main" aria-label="Feed">
+
+        <div class="feed-header" role="toolbar" aria-label="Feed controls">
+            <div class="filter-bar" id="filterBar" role="group" aria-label="Filter by platform">
+                <button class="filter-btn is-active" data-filter="all"       aria-pressed="true">All</button>
+                <button class="filter-btn"           data-filter="twitter"   aria-pressed="false">Twitter / X</button>
+                <button class="filter-btn"           data-filter="instagram" aria-pressed="false">Instagram</button>
+            </div>
+
+            <div class="sort-wrapper">
+                <label for="sortSelector" class="u-sr-only">Sort by</label>
+                <select id="sortSelector" class="sort-select" aria-label="Sort feed items">
+                    <option value="latest">Latest First</option>
+                    <option value="likes">Highest Likes</option>
+                    <option value="views">Most Views</option>
+                </select>
+            </div>
+
+            <button class="btn-refresh" id="refreshBtn" aria-label="Refresh feed">
+                <svg class="btn-refresh__icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <polyline points="1 20 1 14 7 14"></polyline>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+                <span>Refresh</span>
+            </button>
+        </div>
+
+        <div class="feed-scroll" id="feedContainer">
+            <!-- Empty state — hidden once sources are added -->
+            <div class="empty-state" id="emptyState" aria-live="polite">
+                <svg class="empty-state__icon" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8l-2 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"></path>
+                    <circle cx="12" cy="13" r="3"></circle>
+                </svg>
+                <h2 class="empty-state__title">Nothing yet.</h2>
+                <p class="empty-state__subtitle">
+                    Add a Twitter or Instagram source in the sidebar using
+                    <strong>@username</strong> or <strong>#hashtag</strong> to start watching your feed.
+                </p>
+            </div>
+
+            <!-- Post cards injected here by ui.js → renderPosts() -->
+            <div class="feed-grid" id="feedGrid" aria-live="polite" aria-label="Posts"></div>
+        </div>
+    </main>
+
+    <!-- ══════════════════════════════════════════════════════
+         SETTINGS DRAWER
+    ══════════════════════════════════════════════════════ -->
+
+    <!-- Semi-transparent backdrop -->
+    <div class="settings-overlay" id="settingsOverlay" aria-hidden="true"></div>
+
+    <aside class="settings-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-label="Preferences">
+        <div class="drawer-header">
+            <h2 class="drawer-title">Preferences</h2>
+            <button class="btn-icon" id="closeSettings" aria-label="Close settings">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- RSSHub URL -->
+        <div class="setting-group">
+            <label class="setting-group__label" for="rssHubUrl">RSSHub Instance URL</label>
+            <input
+                type="url"
+                id="rssHubUrl"
+                class="setting-group__input"
+                placeholder="http://localhost:1200"
+            >
+            <span class="setting-group__help">
+                Your self-hosted RSSHub. Start it with <code>docker-compose up -d</code>
+                in the project folder. Default: <code>http://localhost:1200</code>
+            </span>
+        </div>
+
+        <div class="drawer-divider"></div>
+
+        <!-- Twitter Cookies section -->
+        <p class="section-label" style="margin-bottom:16px;">🐦 Twitter / X Cookies</p>
+
+        <div class="setting-group">
+            <label class="setting-group__label" for="twitterAuthToken">auth_token cookie</label>
+            <input
+                type="password"
+                id="twitterAuthToken"
+                class="setting-group__input"
+                placeholder="Paste auth_token value here"
+                autocomplete="off"
+                spellcheck="false"
+            >
+        </div>
+
+        <div class="setting-group">
+            <label class="setting-group__label" for="twitterCt0">ct0 cookie</label>
+            <input
+                type="password"
+                id="twitterCt0"
+                class="setting-group__input"
+                placeholder="Paste ct0 value here"
+                autocomplete="off"
+                spellcheck="false"
+            >
+            <span class="setting-group__help">
+                Because we use a <strong>Local Playwright Scraper</strong> on port 5005, you need to provide your Twitter/X login markers.<br>
+                <strong>How to get these:</strong><br>
+                1. Log in to X.com in your browser.<br>
+                2. Press F12 -> Application -> Cookies -> x.com.<br>
+                3. Copy <code>auth_token</code> and <code>ct0</code> values into the fields above.<br>
+                <em>These are stored only in your browser localStorage.</em>
+            </span>
+        </div>
+
+        <div class="drawer-divider"></div>
+
+        <!-- Instagram via RapidAPI -->
+        <p class="section-label" style="margin-bottom:16px;">📸 Instagram (RapidAPI)</p>
+
+        <div class="setting-group">
+            <label class="setting-group__label" for="igCookie">Instagram Login Cookies</label>
+            <input type="text" id="igCookie" class="setting-group__input" placeholder="sessionid=...; ds_user_id=..." autocomplete="off">
+            <span class="setting-group__help">
+                Because we use a <strong>Local Playwright Backend</strong> directly on your Mac, Paste your raw Instagram cookie string here to bypass login checkpoints.<br>
+                <em>Ensure the python scraper backend is running on port 5005!</em>
+            </span>
+        </div>
+
+        <div class="drawer-divider"></div>
+
+        <!-- Auto-refresh -->
+        <div class="setting-group">
+            <label class="setting-group__label" for="refreshInterval">Auto-Refresh Interval</label>
+            <select id="refreshInterval" class="setting-group__select">
+                <option value="0">Manual only</option>
+                <option value="15">Every 15 minutes</option>
+                <option value="30">Every 30 minutes</option>
+                <option value="60">Every 1 hour</option>
+            </select>
+        </div>
+
+        <button class="btn-save" id="saveSettingsBtn">Save &amp; Restart Docker</button>
+        <p style="margin-top:12px; font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
+            After saving, the page will show the Docker <code>docker-compose.yml</code> snippet
+            to copy and re-run. OR paste your cookies directly into the
+            <code>docker-compose.yml</code> file and run <code>docker-compose up -d</code>.
+        </p>
+    </aside>
+
+    <!-- ══════════════════════════════════════════════════════
+         JS — ES Module entry point
+    ══════════════════════════════════════════════════════ -->
+    <script type="module" src="js/app.js"></script>
+
+</body>
+</html>
